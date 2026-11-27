@@ -4,8 +4,9 @@ Organizar o futebol da semana pelo grupo de WhatsApp é uma bagunça: lista copi
 
 O **Pelada** resolve isso. Quem organiza marca o jogo (local, horário, vagas e valor), a galera confirma presença com um clique e quem passa do limite entra automaticamente na lista de reservas. O app mostra a previsão do tempo para o horário exato do jogo e sorteia os times, separando os goleiros.
 
-**Aplicação publicada:** https://SEU-APP.vercel.app
-**API publicada:** https://SEU-APP.onrender.com
+**Aplicação publicada:** https://pelada-indol.vercel.app
+**API publicada:** https://pelada-api-i3ki.onrender.com
+**Repositório:** https://github.com/waxonlogic/pelada
 
 ## Funcionalidades
 
@@ -85,8 +86,3 @@ Requisitos: Node.js 20 ou superior e MySQL (o XAMPP serve).
    - Variável de ambiente: `VITE_API_URL` (a URL da API no Render, sem barra no final)
 
 > No plano gratuito do Render, a API "dorme" depois de um tempo sem uso e leva cerca de 1 minuto para acordar. Abra o site alguns minutos antes da apresentação.
-
-## Integrantes
-
-- Nome Sobrenome
-- Nome Sobrenome
