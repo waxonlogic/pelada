@@ -1,5 +1,6 @@
-const URL_API = import.meta.env.VITE_API_URL || "http://localhost:8001"
+const URL_API = import.meta.env.VITE_API_URL || "http://localhost:8001" // na vercel usa a URL do Render (onrender) no pc usa API local
 
+// toda a conversa do site com a API passa por aqui
 export async function api(caminho, opcoes = {}) {
   const token = localStorage.getItem("token")
   const resp = await fetch(URL_API + caminho, {
@@ -10,8 +11,9 @@ export async function api(caminho, opcoes = {}) {
     },
     body: opcoes.body && JSON.stringify(opcoes.body),
   })
-  const dados = await resp.json()
-
+  const dados = await resp.json() // resposta da API ja convertida
+  
+  //token vencido ou invalido: desloga e volta pro login
   if (resp.status === 401 && token) {
     localStorage.clear()
     location.reload()
@@ -20,6 +22,7 @@ export async function api(caminho, opcoes = {}) {
   return dados
 }
 
+// separa a data do jogo em partes para mostrar no card
 export function formatarData(dataHora) {
   const d = new Date(dataHora)
   return {
@@ -30,6 +33,6 @@ export function formatarData(dataHora) {
   }
 }
 
-export const reais = (valor) => Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
+export const reais = (valor) => Number(valor).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) // 15 vira R$ 15,00
 
 export const primeiroNome = (nome) => nome.split(" ")[0]

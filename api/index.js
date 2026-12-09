@@ -1,11 +1,11 @@
-const express = require("express")
-const cors = require("cors")
+const express = require("express") 
+const cors = require("cors") 
 const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
 const createError = require("http-errors")
 const { conn, prepararBanco } = require("./db")
 
-const PORT = process.env.PORT || 8001
+const PORT = process.env.PORT || 8001 // no Render(hospedar a api no onrender) a porta vem dele, no pc local é 8001
 const SEGREDO = process.env.JWT_SECRET || "segredo-local"
 
 const api = express()
@@ -15,11 +15,13 @@ api.use(express.json())
 const novoId = (r) => r?.id ?? r
 const hoje = () => new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" })
 
+// cria o token do login que vale 7 dias
 function gerarSessao(u) {
   const usuario = { id: u.id, nome: u.nome, email: u.email, posicao: u.posicao }
   return { token: jwt.sign(usuario, SEGREDO, { expiresIn: "7d" }), usuario }
 }
 
+// "porteiro" das rotas: só deixa passar quem tem token válido
 function autenticar(req, res, next) {
   const token = req.headers.authorization?.replace("Bearer ", "")
   try {
@@ -30,6 +32,7 @@ function autenticar(req, res, next) {
   }
 }
 
+// API externa: transforma o nome da cidade em latitude e longitude pra pegar a cidade
 async function localizar(cidade) {
   const nome = encodeURIComponent(cidade.split(",")[0].trim())
   const resp = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${nome}&count=1&language=pt&countryCode=BR`)
@@ -54,6 +57,7 @@ async function montarPartida(body) {
   }
 }
 
+// busca um jogo junto com o nome de quem marcou
 async function buscarPartida(id) {
   const partida = await conn("partidas")
     .join("usuarios", "partidas.dono_id", "usuarios.id")
@@ -64,6 +68,7 @@ async function buscarPartida(id) {
   return partida
 }
 
+// regra: só quem criou o jogo pod editar ou cancelar
 async function partidaDoDono(req) {
   const partida = await buscarPartida(req.params.id)
   if (partida.dono_id !== req.usuario.id) throw createError(403, "Só quem marcou a pelada pode alterar")
@@ -74,6 +79,9 @@ api.get("/", (req, res) => {
   res.json({ resposta: "API do Pelada" })
 })
 
+// parte de login
+
+// cadastro
 api.post("/auth/cadastro", async (req, res) => {
   const { nome, email, senha, posicao = "linha" } = req.body
   if (!nome || !email || !senha) throw createError(400, "Preencha todos os campos")
@@ -87,6 +95,7 @@ api.post("/auth/cadastro", async (req, res) => {
   res.status(201).json(gerarSessao({ id: novoId(r), nome, email, posicao }))
 })
 
+// login
 api.post("/auth/login", async (req, res) => {
   const { email, senha } = req.body
   const usuario = await conn("usuarios").where({ email }).first()
@@ -96,6 +105,9 @@ api.post("/auth/login", async (req, res) => {
   res.json(gerarSessao(usuario))
 })
 
+// partidas e o CRUD
+
+// lista os proximos jogos com quantos confirmaram
 api.get("/partidas", autenticar, async (req, res) => {
   const partidas = await conn("partidas")
     .join("usuarios", "partidas.dono_id", "usuarios.id")
@@ -120,6 +132,7 @@ api.get("/partidas/:id", autenticar, async (req, res) => {
   res.json({ ...partida, jogadores })
 })
 
+// API externa de previsão do tempo pro dia e hora do jogo
 api.get("/partidas/:id/clima", autenticar, async (req, res) => {
   const p = await buscarPartida(req.params.id)
   const dia = p.data_hora.slice(0, 10)
@@ -142,6 +155,7 @@ api.get("/partidas/:id/clima", autenticar, async (req, res) => {
   })
 })
 
+// cria o jogo e já confirma quem criou
 api.post("/partidas", autenticar, async (req, res) => {
   const dados = await montarPartida(req.body)
   const [r] = await conn("partidas").insert({ ...dados, dono_id: req.usuario.id }).returning("id")
@@ -150,12 +164,14 @@ api.post("/partidas", autenticar, async (req, res) => {
   res.status(201).json({ resposta: "Pelada marcada", id })
 })
 
+// edita o jogo (só o dono)
 api.put("/partidas/:id", autenticar, async (req, res) => {
   await partidaDoDono(req)
   await conn("partidas").where({ id: req.params.id }).update(await montarPartida(req.body))
   res.json({ resposta: "Pelada atualizada" })
 })
 
+// cancela o jogo (só o dono)
 api.delete("/partidas/:id", autenticar, async (req, res) => {
   await partidaDoDono(req)
   await conn("partidas").where({ id: req.params.id }).delete()

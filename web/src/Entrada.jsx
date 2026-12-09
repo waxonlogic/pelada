@@ -1,3 +1,5 @@
+// campo de futebol na tela de login com as bolinhas
+
 import { useState } from "react"
 import { api } from "./api"
 
@@ -14,6 +16,7 @@ export default function Entrada({ onEntrar }) {
 
   const mudar = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
+  //envia pro /auth/login ou /auth/cadastro dependendo da aba
   async function enviar(e) {
     e.preventDefault()
     setErro("")
@@ -28,6 +31,7 @@ export default function Entrada({ onEntrar }) {
 
   return (
     <main className="entrada">
+      {/* lado esquerdo: o campo de futebol desenhado só com o CSS */}
       <section className="campo">
         <div className="linhas" />
         {JOGADORES.map(([x, y, time], i) => (

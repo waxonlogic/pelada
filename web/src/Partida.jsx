@@ -1,9 +1,12 @@
+// janela de detalhes de um jogo
+
 import { useEffect, useState } from "react"
 import { api, formatarData, reais, primeiroNome } from "./api"
 import { sortear } from "./sorteio"
 import Clima from "./Clima"
 import Modal from "./Modal"
 
+// uma linha da lista de jogadores: número, nome e tag GOL se for goleiro
 function Jogador({ jogador, numero }) {
   return (
     <li>
@@ -14,6 +17,7 @@ function Jogador({ jogador, numero }) {
   )
 }
 
+// janela de detalhes de um jogo
 export default function Partida({ id, usuario, onFechar, onMudou, onEditar }) {
   const [partida, setPartida] = useState(null)
   const [quantidade, setQuantidade] = useState(2)
@@ -21,6 +25,7 @@ export default function Partida({ id, usuario, onFechar, onMudou, onEditar }) {
   const [cancelando, setCancelando] = useState(false)
   const [erro, setErro] = useState("")
 
+  // busca o jogo e a lista de confirmados na API
   const carregar = () => api(`/partidas/${id}`).then(setPartida)
 
   useEffect(() => {
@@ -63,12 +68,14 @@ export default function Partida({ id, usuario, onFechar, onMudou, onEditar }) {
       <h2>{partida.titulo}</h2>
       <p className="sutil">{partida.local} · {partida.cidade}</p>
 
+      {/* clima, valor e quem marcou */}
       <div className="detalhes">
         <Clima partidaId={partida.id} />
         {Number(partida.valor) > 0 && <span>{reais(partida.valor)} por cabeça</span>}
         <span>Marcada por {primeiroNome(partida.dono)}</span>
       </div>
 
+      {/* botão de presença e quantos faltam */}
       <div className="presenca">
         <button className={vou ? "botao-linha" : "botao-grande"} onClick={presenca}>
           {vou ? "Desistir" : "Tô dentro"}
@@ -79,6 +86,7 @@ export default function Partida({ id, usuario, onFechar, onMudou, onEditar }) {
       </div>
       {erro && <p className="erro">{erro}</p>}
 
+      {/* lista de confirmados */}
       <h3>Confirmados <small>{titulares.length}/{partida.vagas}</small></h3>
       <ol className="lista">
         {titulares.map((j, i) => <Jogador key={j.id} jogador={j} numero={i + 1} />)}
@@ -94,6 +102,7 @@ export default function Partida({ id, usuario, onFechar, onMudou, onEditar }) {
         </>
       )}
 
+      {/* sorteio dos times */}
       <div className="sorteio">
         <h3>Sortear times</h3>
         <div>

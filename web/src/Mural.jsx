@@ -4,13 +4,16 @@ import Clima from "./Clima"
 import Partida from "./Partida"
 import FormPartida from "./FormPartida"
 
+// tela principal: lista dos proximos jogos 
 export default function Mural({ usuario, onSair }) {
   const [partidas, setPartidas] = useState(null)
   const [aberta, setAberta] = useState(null)
   const [editando, setEditando] = useState(null)
 
+  // busca os jogos na API
   const carregar = () => api("/partidas").then(setPartidas)
 
+  // quando a tela abre, carrega os jogos
   useEffect(() => {
     carregar()
   }, [])
@@ -37,6 +40,7 @@ export default function Mural({ usuario, onSair }) {
               {minhas > 0 && ` · você confirmou em ${minhas}`}
             </p>
           </div>
+          {/* abre o formulário vazio pra marcar um jogo novo */}
           <button className="botao" onClick={() => setEditando({})}>+ Marcar pelada</button>
         </div>
 
@@ -50,6 +54,7 @@ export default function Mural({ usuario, onSair }) {
           </div>
         )}
 
+        {/* um card (ingresso) para cada jogo */}
         <ul className="ingressos">
           {lista.map((p) => {
             const { dia, mes, semana, hora } = formatarData(p.data_hora)
@@ -81,6 +86,7 @@ export default function Mural({ usuario, onSair }) {
         </ul>
       </main>
 
+      {/* janela de detalhes do jogo clicado */}
       {aberta && (
         <Partida
           id={aberta}
@@ -93,6 +99,7 @@ export default function Mural({ usuario, onSair }) {
           }}
         />
       )}
+      {/* formulário de marcar ou editar */}
       {editando && <FormPartida partida={editando} onFechar={() => setEditando(null)} onSalvo={carregar} />}
     </>
   )

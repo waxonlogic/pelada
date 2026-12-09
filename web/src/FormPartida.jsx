@@ -1,7 +1,10 @@
+// formulário de marcar e editar pelada
+
 import { useState } from "react"
 import { api } from "./api"
 import Modal from "./Modal"
 
+// valores iniciais quando é um jogo novo
 const VAZIA = { titulo: "", local: "", cidade: "", data_hora: "", vagas: 14, valor: "" }
 
 export default function FormPartida({ partida, onFechar, onSalvo }) {
@@ -12,6 +15,7 @@ export default function FormPartida({ partida, onFechar, onSalvo }) {
 
   const mudar = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
+  // editando manda PU, jogo novo manda POST
   async function salvar(e) {
     e.preventDefault()
     setErro("")
@@ -42,6 +46,7 @@ export default function FormPartida({ partida, onFechar, onSalvo }) {
           Local
           <input name="local" placeholder="Quadra do Sesc" value={form.local} onChange={mudar} required />
         </label>
+        {/* a cidade vira latitude/longitude na API, pra buscar a previsão do tempo */}
         <label>
           Cidade
           <input name="cidade" placeholder="Porto Alegre" value={form.cidade} onChange={mudar} required />

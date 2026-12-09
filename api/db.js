@@ -1,6 +1,6 @@
-const knex = require("knex")
+const knex = require("knex") // biblioteca que monta os comandos SQL
 
-// Em produção usa o Postgres do Neon; na máquina local, o MySQL do XAMPP
+// conexão com o banco: na hospedagem usa o postgres do Neon, no meu pc usa o mysql localmente
 const conn = process.env.DATABASE_URL
   ? knex({
       client: "pg",
@@ -11,8 +11,9 @@ const conn = process.env.DATABASE_URL
       connection: { host: "127.0.0.1", port: 3306, user: "root", password: process.env.DB_PASSWORD || "", database: "pelada" },
     })
 
-// cria as tabelas
+// cria as tabelas quando a API liga mas sío se ainda não existirem
 async function prepararBanco() {
+  // usuario quem usa o sistema
   if (!(await conn.schema.hasTable("usuarios"))) {
     await conn.schema.createTable("usuarios", (t) => {
       t.increments("id")
@@ -24,6 +25,7 @@ async function prepararBanco() {
     })
   }
 
+  // partidas com os jogos marcados
   if (!(await conn.schema.hasTable("partidas"))) {
     await conn.schema.createTable("partidas", (t) => {
       t.increments("id")
@@ -40,6 +42,7 @@ async function prepararBanco() {
     })
   }
 
+  // confirmações de quem vai em qual jogo 
   if (!(await conn.schema.hasTable("confirmacoes"))) {
     await conn.schema.createTable("confirmacoes", (t) => {
       t.increments("id")
@@ -51,4 +54,4 @@ async function prepararBanco() {
   }
 }
 
-module.exports = { conn, prepararBanco }
+module.exports = { conn, prepararBanco } // deixa o index.js usar a conexão e a função

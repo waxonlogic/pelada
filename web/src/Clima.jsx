@@ -14,6 +14,7 @@ const TEMPO = [
 export default function Clima({ partidaId }) {
   const [clima, setClima] = useState(null)
 
+  // quando o card aparece, busca a previsão desse jogo na API
   useEffect(() => {
     api(`/partidas/${partidaId}/clima`).then(setClima).catch(() => setClima({ disponivel: false }))
   }, [partidaId])
@@ -23,6 +24,7 @@ export default function Clima({ partidaId }) {
 
   const [, icone, texto] = TEMPO.find(([max]) => clima.codigo <= max)
   return (
+    // se a chance de chuva for 60% ou mais, fica destacado
     <span className={`clima ${clima.chuva >= 60 ? "alerta" : ""}`}>
       {icone} {texto}, {clima.temperatura}° · {clima.chuva}% de chuva
     </span>

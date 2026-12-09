@@ -1,3 +1,4 @@
+// cores dos coletes, nome do time e cor
 const COLETES = [
   ["Amarelo", "#f2c230"],
   ["Azul", "#2f6fd6"],
@@ -5,6 +6,7 @@ const COLETES = [
   ["Sem colete", "#e8e3d6"],
 ]
 
+// embaralha a lista sem mexer na original
 const embaralhar = (lista) => [...lista].sort(() => Math.random() - 0.5)
 
 export function sortear(jogadores, quantidade) {
